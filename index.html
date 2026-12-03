@@ -1,516 +1,354 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindDigest 书萃 · 典籍深度解读与云端书房</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindDigest 书萃 · 极简深度阅读</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #0f1117;
-      --panel: #171a24;
-      --panel-2: #1e2330;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --border: rgba(255, 255, 255, 0.1);
-      --ok: #10b981;
-      --err: #ef4444;
-    }
-    [data-theme="light"] {
-      --bg: #f6f7fb;
-      --panel: #ffffff;
-      --panel-2: #eef1f7;
-      --text: #141824;
-      --muted: #5c6578;
-      --border: rgba(20, 24, 36, 0.12);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF9F6;
+      color: #1C1917;
     }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+    .serif-text {
+      font-family: 'Noto Serif SC', Georgia, serif;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav-btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    button {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .btn-amber { background: var(--accent); color: #111827; }
-    .btn-amber:hover { background: var(--accent-hover); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .container { max-width: 1040px; margin: 24px auto; padding: 0 18px 60px; }
-    .hero-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--accent);
-      margin-left: 8px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .card h3 { font-size: 16px; margin-bottom: 12px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-    .book-item, .note-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      margin-bottom: 10px;
-    }
-    .muted { color: var(--muted); font-size: 13px; }
-    .status-bar { font-size: 13px; margin-top: 8px; }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+    /* 隐藏滚动条保留滑动体验 */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .hidden { display: none; }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span>MindDigest 书萃</span>
-    </div>
-    <nav class="nav">
-      <button class="nav-btn active" data-tab="studio">精读工作台</button>
-      <button class="nav-btn" data-tab="bookshelf">云端书房</button>
-      <button class="nav-btn" data-tab="community">书社共创</button>
-    </nav>
-    <div class="actions">
-      <button class="btn-ghost" id="themeBtn" type="button">切换主题</button>
-      <button class="btn-amber" id="cloudSettingsBtn" type="button">账号与云端设置</button>
-      <button class="btn-primary" id="authSyncBtn" type="button">登录 / 同步</button>
+<body class="min-h-screen flex flex-col selection:bg-amber-200/60">
+
+  <!-- 顶部极简导航 -->
+  <header class="sticky top-0 z-30 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-stone-900 text-amber-50 flex items-center justify-center font-serif font-bold text-lg">
+          萃
+        </div>
+        <span class="font-semibold tracking-tight text-stone-900 text-lg">MindDigest</span>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100/80 text-amber-900 font-medium">极简本地版</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="exportMarkdown()" class="text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-100 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          导出笔记 (.md)
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero-card">
+  <!-- 主体双栏工作台 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- 左侧：我的书架与核心精读区 (占 7 列) -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      
+      <!-- 书架横向选择栏 -->
       <div>
-        <div style="font-size: 20px; font-weight: 700;">
-          <span id="displayNickname">书萃探索者</span>
-          <span class="badge" id="syncBadge">本地 / 云端待同步</span>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">在读书籍</h2>
+          <button onclick="toggleNewBookModal()" class="text-xs font-medium text-amber-800 hover:text-amber-950 transition">
+            + 添加新书
+          </button>
         </div>
-        <p class="muted" id="syncHint">
-          当前使用本地与 Supabase 云端同步，点击「账号与云端设置」或「登录 / 同步」即可配置 Key 与登录。
-        </p>
-      </div>
-      <div class="actions">
-        <button class="btn-ghost" id="testConnBtn" type="button">测试 Supabase 连接</button>
-      </div>
-    </section>
-
-    <div id="tab-studio">
-      <div class="grid-2">
-        <div class="card">
-          <h3>个人资料与阅读偏好</h3>
-          <label for="nicknameInput">昵称</label>
-          <input id="nicknameInput" type="text" placeholder="书萃探索者" />
-          <label for="prefInput">关注领域</label>
-          <input id="prefInput" type="text" placeholder="商业管理、心理学、投资周期" />
-          <button class="btn-primary" id="saveProfileBtn" type="button">保存资料</button>
-          <div class="status-bar muted" id="profileStatus"></div>
-        </div>
-
-        <div class="card">
-          <h3>添加划重点与笔记</h3>
-          <label for="bookTitleInput">书名</label>
-          <input id="bookTitleInput" type="text" placeholder="例如：《原则》" />
-          <label for="noteContentInput">核心洞察 / 笔记</label>
-          <textarea id="noteContentInput" rows="3" placeholder="写下你的深度拆解或批注..."></textarea>
-          <button class="btn-amber" id="addNoteBtn" type="button">保存到云端笔记</button>
+        <div id="bookList" class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <!-- 动态渲染书架卡片 -->
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>我的云端书架</h3>
-          <div id="bookshelfList">
-            <div class="book-item">
-              <div>
-                <strong>《原则》</strong>
-                <div class="muted">瑞·达利欧 · 进度 45%</div>
-              </div>
-              <button class="btn-ghost" type="button" onclick="quickNote('《原则》')">记笔记</button>
+      <!-- 沉浸式精读卡片 -->
+      <article class="bg-white rounded-2xl p-7 sm:p-9 shadow-[0_2px_20px_-4px_rgba(0,0,0,0.04)] border border-stone-200/60 flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-stone-100">
+            <div>
+              <span id="activeBookTag" class="text-xs font-medium text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">经典精读</span>
+              <h1 id="activeBookTitle" class="serif-text text-2xl font-bold text-stone-900 mt-2.5">《原则》</h1>
+              <p id="activeBookAuthor" class="text-sm text-stone-500 mt-1">瑞·达利欧</p>
             </div>
-            <div class="book-item">
-              <div>
-                <strong>《纳瓦尔宝典》</strong>
-                <div class="muted">埃里克·乔根森 · 进度 10%</div>
+            <!-- 进度微调 -->
+            <div class="text-right">
+              <div class="text-xs text-stone-400 mb-1">阅读进度</div>
+              <div class="flex items-center gap-2">
+                <input id="progressSlider" type="range" min="0" max="100" value="45" oninput="updateProgress(this.value)" class="w-24 accent-stone-800 cursor-pointer">
+                <span id="progressText" class="text-sm font-semibold text-stone-800 w-9">45%</span>
               </div>
-              <button class="btn-ghost" type="button" onclick="quickNote('《纳瓦尔宝典》')">记笔记</button>
             </div>
+          </div>
+
+          <!-- 核心金句 / 摘要展示 -->
+          <div class="space-y-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">核心心法与原典摘要</div>
+            <blockquote id="activeBookDigest" class="serif-text text-base sm:text-lg leading-relaxed text-stone-700 bg-stone-50/80 p-5 rounded-xl border-l-2 border-amber-600">
+              “痛苦 + 反思 = 进步。不要逃避问题，因为问题里藏着进化所需的全部密码。”
+            </blockquote>
           </div>
         </div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="margin:0;">云端划线与笔记库</h3>
-            <button class="btn-ghost" id="exportMdBtn" type="button">导出全书笔记 (.md)</button>
+        <!-- 底部切换阅读模式或字号微调 -->
+        <div class="pt-6 mt-8 border-t border-stone-100 flex items-center justify-between text-xs text-stone-400">
+          <span>本地自动保存已开启</span>
+          <div class="flex items-center gap-2">
+            <button onclick="changeFontSize('text-base')" class="px-2 py-1 rounded hover:bg-stone-100 text-stone-600">标准字号</button>
+            <button onclick="changeFontSize('text-lg')" class="px-2 py-1 rounded hover:bg-stone-100 text-stone-600">舒适大字</button>
           </div>
-          <div id="notesList"></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 右侧：实时灵感与深度批注区 (占 5 列) -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-[0_2px_20px_-4px_rgba(0,0,0,0.04)] border border-stone-200/60 flex flex-col h-full">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-semibold text-stone-900 flex items-center gap-2">
+            <span>深度批注与思考</span>
+          </h2>
+          <span id="saveStatus" class="text-xs text-emerald-600 opacity-0 transition-opacity duration-300">已存入本地</span>
+        </div>
+
+        <!-- 笔记输入框 -->
+        <div class="flex flex-col gap-3 mb-6">
+          <textarea id="noteInput" rows="4" placeholder="记录当下的思维火花、投资启示或行动清单..." class="w-full rounded-xl bg-stone-50 border border-stone-200/80 p-3.5 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600 resize-none transition"></textarea>
+          <button onclick="addNote()" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 active:scale-[0.99] transition">
+            保存这条批注
+          </button>
+        </div>
+
+        <!-- 历史批注列表 -->
+        <div class="flex-1 flex flex-col min-h-[240px]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">本书批注记录</div>
+          <div id="noteList" class="space-y-3 overflow-y-auto max-h-[360px] pr-1">
+            <!-- 动态渲染笔记 -->
+          </div>
         </div>
       </div>
     </div>
 
-    <div id="tab-bookshelf" class="hidden">
-      <div class="card">
-        <h3>云端书房与阅读进度</h3>
-        <p class="muted" style="margin-bottom:12px;">在这里集中查看你的书单与云端同步状态。</p>
-        <div id="bookshelfMirror"></div>
-      </div>
-    </div>
-
-    <div id="tab-community" class="hidden">
-      <div class="card">
-        <h3>书社共创</h3>
-        <p class="muted">发布你的书摘与思考，与同频读者交流。先配置好 Supabase 即可开启云端读写。</p>
-      </div>
-    </div>
   </main>
 
-  <!-- 账号与云端设置 / 登录弹窗 -->
-  <div class="modal-backdrop" id="cloudModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>账号与云端设置</h3>
-        <button class="btn-ghost" id="closeModalBtn" type="button">关闭</button>
+  <!-- 添加新书弹窗 -->
+  <div id="newBookModal" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-100">
+      <h3 class="text-lg font-bold text-stone-900 mb-4">添加新书到书架</h3>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-stone-500 mb-1">书名</label>
+          <input id="newTitle" type="text" placeholder="例如：周期" class="w-full px-3.5 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:border-stone-800">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-500 mb-1">作者 / 领域</label>
+          <input id="newAuthor" type="text" placeholder="例如：霍华德·马克斯 · 投资周期" class="w-full px-3.5 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:border-stone-800">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-500 mb-1">核心金句 / 摘要</label>
+          <textarea id="newDigest" rows="3" placeholder="输入这本书最打动你的一句话或核心框架..." class="w-full px-3.5 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:border-stone-800 resize-none"></textarea>
+        </div>
       </div>
-
-      <label for="sbUrlInput">Supabase Project URL</label>
-      <input id="sbUrlInput" type="text" />
-
-      <label for="sbKeyInput">Supabase Publishable / Anon Key</label>
-      <input id="sbKeyInput" type="text" />
-
-      <div class="actions" style="margin-bottom: 16px;">
-        <button class="btn-amber" id="saveCloudConfigBtn" type="button">保存云端配置</button>
-        <button class="btn-ghost" id="modalTestBtn" type="button">测试连接</button>
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button onclick="toggleNewBookModal()" class="px-4 py-2 rounded-lg text-sm text-stone-600 hover:bg-stone-100">取消</button>
+        <button onclick="createNewBook()" class="px-4 py-2 rounded-lg text-sm font-medium bg-stone-900 text-white hover:bg-stone-800">确认添加</button>
       </div>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin: 14px 0;" />
-
-      <h4 style="margin-bottom: 10px;">邮箱登录 / 注册（云端同步）</h4>
-      <label for="authEmailInput">邮箱地址</label>
-      <input id="authEmailInput" type="email" placeholder="name@example.com" />
-      <label for="authPasswordInput">密码</label>
-      <input id="authPasswordInput" type="password" placeholder="至少 6 位密码" />
-      <div class="actions">
-        <button class="btn-primary" id="signInBtn" type="button">登录</button>
-        <button class="btn-ghost" id="signUpBtn" type="button">注册账号</button>
-        <button class="btn-ghost" id="signOutBtn" type="button">退出登录</button>
-      </div>
-      <div class="status-bar" id="modalStatus"></div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_URL = "https://huvhglkwoermzoosvozn.supabase.co";
-    const DEFAULT_KEY = "sb_publishable_E73xS13j00h6X5N45n_Mng_0v9m7w2n";
+    // 默认初始数据
+    const defaultData = {
+      activeBookId: 'book-1',
+      books: [
+        {
+          id: 'book-1',
+          title: '《原则》',
+          author: '瑞·达利欧 · 商业与决策',
+          progress: 45,
+          digest: '“痛苦 + 反思 = 进步。建立一套可量化的决策系统，把每一次情绪波动转化为客观的算法迭代。”',
+          notes: [
+            { id: 1, text: '遇到复杂系统卡点时，先剥离非核心模块，确保主干流程极简且稳定。', time: '今天 14:30' }
+          ]
+        },
+        {
+          id: 'book-2',
+          title: '《纳瓦尔宝典》',
+          author: '埃里克·乔根森 · 财富与杠杆',
+          progress: 20,
+          digest: '“学会销售，学会构建。当你同时掌握这两项技能时，你将势不可挡。代码和媒体是不需要许可的杠杆。”',
+          notes: []
+        }
+      ]
+    };
 
-    let supabaseClient = null;
-    let notes = JSON.parse(localStorage.getItem("md_notes_v1") || "[]");
+    let appData = JSON.parse(localStorage.getItem('mindDigest_v2')) || defaultData;
 
-    function getConfig() {
-      return {
-        url: (localStorage.getItem("md_sb_url") || DEFAULT_URL).trim(),
-        key: (localStorage.getItem("md_sb_key") || DEFAULT_KEY).trim()
+    function saveData() {
+      localStorage.setItem('mindDigest_v2', JSON.stringify(appData));
+      const status = document.getElementById('saveStatus');
+      status.classList.remove('opacity-0');
+      setTimeout(() => status.classList.add('opacity-0'), 1800);
+    }
+
+    function render() {
+      const bookListEl = document.getElementById('bookList');
+      bookListEl.innerHTML = '';
+
+      appData.books.forEach(book => {
+        const isActive = book.id === appData.activeBookId;
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          appData.activeBookId = book.id;
+          saveData();
+          render();
+        };
+        btn.className = `shrink-0 text-left px-4 py-3 rounded-xl border transition min-w-[165px] ${
+          isActive
+            ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
+            : 'bg-white text-stone-700 border-stone-200/80 hover:border-stone-400'
+        }`;
+        btn.innerHTML = `
+          <div class="font-semibold text-sm truncate">${book.title}</div>
+          <div class="text-xs mt-1 ${isActive ? 'text-stone-300' : 'text-stone-400'}">进度 ${book.progress}%</div>
+        `;
+        bookListEl.appendChild(btn);
+      });
+
+      const activeBook = appData.books.find(b => b.id === appData.activeBookId) || appData.books[0];
+      if (!activeBook) return;
+
+      document.getElementById('activeBookTitle').innerText = activeBook.title;
+      document.getElementById('activeBookAuthor').innerText = activeBook.author;
+      document.getElementById('activeBookDigest').innerText = activeBook.digest;
+      document.getElementById('progressSlider').value = activeBook.progress;
+      document.getElementById('progressText').innerText = activeBook.progress + '%';
+
+      const noteListEl = document.getElementById('noteList');
+      noteListEl.innerHTML = '';
+
+      if (activeBook.notes.length === 0) {
+        noteListEl.innerHTML = `<div class="text-center py-10 text-xs text-stone-400">暂无批注，在上方写下你的第一条洞察吧</div>`;
+      } else {
+        activeBook.notes.forEach(note => {
+          const item = document.createElement('div');
+          item.className = 'p-3.5 rounded-xl bg-stone-50 border border-stone-100 group relative';
+          item.innerHTML = `
+            <p class="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">${note.text}</p>
+            <div class="flex items-center justify-between mt-2.5 text-[11px] text-stone-400">
+              <span>${note.time}</span>
+              <button onclick="deleteNote(${note.id})" class="text-stone-400 hover:text-red-500 transition">删除</button>
+            </div>
+          `;
+          noteListEl.appendChild(item);
+        });
+      }
+    }
+
+    function updateProgress(val) {
+      const book = appData.books.find(b => b.id === appData.activeBookId);
+      if (book) {
+        book.progress = val;
+        document.getElementById('progressText').innerText = val + '%';
+        saveData();
+        render();
+      }
+    }
+
+    function addNote() {
+      const input = document.getElementById('noteInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const book = appData.books.find(b => b.id === appData.activeBookId);
+      if (book) {
+        const now = new Date();
+        const timeStr = `${now.getMonth()+1}月${now.getDate()}日 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        book.notes.unshift({ id: Date.now(), text, time: timeStr });
+        input.value = '';
+        saveData();
+        render();
+      }
+    }
+
+    function deleteNote(noteId) {
+      const book = appData.books.find(b => b.id === appData.activeBookId);
+      if (book) {
+        book.notes = book.notes.filter(n => n.id !== noteId);
+        saveData();
+        render();
+      }
+    }
+
+    function changeFontSize(sizeClass) {
+      const digest = document.getElementById('activeBookDigest');
+      digest.classList.remove('text-base', 'text-lg');
+      digest.classList.add(sizeClass);
+    }
+
+    function toggleNewBookModal() {
+      const modal = document.getElementById('newBookModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function createNewBook() {
+      const title = document.getElementById('newTitle').value.trim();
+      const author = document.getElementById('newAuthor').value.trim() || '个人书单';
+      const digest = document.getElementById('newDigest').value.trim() || '暂无摘要，点击右侧开始记录你的阅读洞察。';
+
+      if (!title) return alert('请输入书名');
+
+      const newBook = {
+        id: 'book-' + Date.now(),
+        title: title.startsWith('《') ? title : `《${title}》`,
+        author,
+        progress: 0,
+        digest,
+        notes: []
       };
+
+      appData.books.unshift(newBook);
+      appData.activeBookId = newBook.id;
+      
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newAuthor').value = '';
+      document.getElementById('newDigest').value = '';
+      
+      toggleNewBookModal();
+      saveData();
+      render();
     }
 
-    function initSupabase() {
-      const { url, key } = getConfig();
-      document.getElementById("sbUrlInput").value = url;
-      document.getElementById("sbKeyInput").value = key;
-      if (window.supabase && url && key) {
-        try {
-          supabaseClient = window.supabase.createClient(url, key);
-          return true;
-        } catch (err) {
-          console.error("Supabase 初始化失败:", err);
-        }
-      }
-      return false;
-    }
-
-    function setStatus(elId, msg, isError = false) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      el.textContent = msg;
-      el.className = "status-bar " + (isError ? "err" : "ok");
-    }
-
-    async function testSupabaseConnection(targetStatusId = "profileStatus") {
-      initSupabase();
-      const { url, key } = getConfig();
-      if (!url || !key) {
-        setStatus(targetStatusId, "请先填写 Supabase URL 和 Key。", true);
-        return;
-      }
-      setStatus(targetStatusId, "正在测试连接 Supabase...", false);
-      try {
-        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/", {
-          headers: {
-            apikey: key,
-            Authorization: "Bearer " + key
-          }
-        });
-        if (res.ok || res.status === 404 || res.status === 400) {
-          setStatus(targetStatusId, "连接正常（HTTP " + res.status + "），配置有效。", false);
-          document.getElementById("syncBadge").textContent = "Supabase 已就绪";
+    function exportMarkdown() {
+      let md = `# MindDigest 书萃 · 深度阅读笔记\n\n`;
+      appData.books.forEach(book => {
+        md += `## ${book.title} (${book.author}) - 进度 ${book.progress}%\n`;
+        md += `> ${book.digest}\n\n`;
+        if (book.notes.length > 0) {
+          book.notes.forEach(n => {
+            md += `- **${n.time}**：${n.text}\n`;
+          });
         } else {
-          setStatus(targetStatusId, "连接返回状态码 " + res.status + "，请检查 Key 是否正确。", true);
+          md += `- *暂无批注*\n`;
         }
-      } catch (e) {
-        setStatus(targetStatusId, "网络或地址请求失败：" + e.message, true);
-      }
-    }
-
-    function openModal() {
-      initSupabase();
-      document.getElementById("cloudModal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("cloudModal").classList.remove("open");
-    }
-
-    function renderNotes() {
-      const list = document.getElementById("notesList");
-      if (!notes.length) {
-        list.innerHTML = '<p class="muted">还没有保存划线或笔记，在右侧输入并点击保存即可。</p>';
-        return;
-      }
-      list.innerHTML = notes.map((n, idx) => `
-        <div class="note-item">
-          <div>
-            <strong>${escapeHtml(n.book || "未命名书目")}</strong>
-            <div style="margin-top:4px;">${escapeHtml(n.content)}</div>
-            <div class="muted">${escapeHtml(n.time || "")}</div>
-          </div>
-          <button class="btn-ghost" type="button" onclick="deleteNote(${idx})">删除</button>
-        </div>
-      `).join("");
-      localStorage.setItem("md_notes_v1", JSON.stringify(notes));
-    }
-
-    function deleteNote(idx) {
-      notes.splice(idx, 1);
-      renderNotes();
-    }
-
-    function quickNote(bookName) {
-      document.getElementById("bookTitleInput").value = bookName;
-      document.getElementById("noteContentInput").focus();
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
-    }
-
-    // 导航切换
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["studio", "bookshelf", "community"].forEach(t => {
-          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        });
-        if (tab === "bookshelf") {
-          document.getElementById("bookshelfMirror").innerHTML =
-            document.getElementById("bookshelfList").innerHTML;
-        }
+        md += `\n---\n\n`;
       });
-    });
 
-    // 主题切换
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme");
-      document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
-    });
-
-    // 弹窗开关（修复了“账号与云端设置”与“登录 / 同步”无响应的问题）
-    document.getElementById("cloudSettingsBtn").addEventListener("click", openModal);
-    document.getElementById("authSyncBtn").addEventListener("click", openModal);
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    document.getElementById("cloudModal").addEventListener("click", e => {
-      if (e.target.id === "cloudModal") closeModal();
-    });
-
-    // 保存云端 Key
-    document.getElementById("saveCloudConfigBtn").addEventListener("click", () => {
-      const url = document.getElementById("sbUrlInput").value.trim();
-      const key = document.getElementById("sbKeyInput").value.trim();
-      localStorage.setItem("md_sb_url", url);
-      localStorage.setItem("md_sb_key", key);
-      initSupabase();
-      setStatus("modalStatus", "云端配置已保存！", false);
-    });
-
-    document.getElementById("testConnBtn").addEventListener("click", () => testSupabaseConnection("profileStatus"));
-    document.getElementById("modalTestBtn").addEventListener("click", () => testSupabaseConnection("modalStatus"));
-
-    // 保存个人资料
-    document.getElementById("saveProfileBtn").addEventListener("click", () => {
-      const nick = document.getElementById("nicknameInput").value.trim() || "书萃探索者";
-      const pref = document.getElementById("prefInput").value.trim();
-      localStorage.setItem("md_nickname", nick);
-      localStorage.setItem("md_pref", pref);
-      document.getElementById("displayNickname").textContent = nick;
-      setStatus("profileStatus", "已保存本地偏好：" + nick + (pref ? "（" + pref + "）" : ""), false);
-    });
-
-    // 添加笔记
-    document.getElementById("addNoteBtn").addEventListener("click", () => {
-      const book = document.getElementById("bookTitleInput").value.trim() || "未命名书目";
-      const content = document.getElementById("noteContentInput").value.trim();
-      if (!content) return;
-      notes.unshift({
-        book,
-        content,
-        time: new Date().toLocaleString("zh-CN")
-      });
-      document.getElementById("noteContentInput").value = "";
-      renderNotes();
-    });
-
-    // 导出 Markdown
-    document.getElementById("exportMdBtn").addEventListener("click", () => {
-      const md = notes.map(n => `## ${n.book}\n- 时间：${n.time}\n\n${n.content}\n`).join("\n---\n\n") || "# 暂无笔记";
-      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "MindDigest-notes.md";
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MindDigest_笔记_${new Date().toISOString().slice(0,10)}.md`;
       a.click();
-    });
+    }
 
-    // 邮箱登录 / 注册 / 退出
-    document.getElementById("signInBtn").addEventListener("click", async () => {
-      initSupabase();
-      if (!supabaseClient) return setStatus("modalStatus", "Supabase 客户端未初始化。", true);
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPasswordInput").value;
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return setStatus("modalStatus", "登录失败：" + error.message, true);
-      setStatus("modalStatus", "登录成功：" + data.user.email, false);
-      document.getElementById("syncBadge").textContent = "已登录云端";
-    });
-
-    document.getElementById("signUpBtn").addEventListener("click", async () => {
-      initSupabase();
-      if (!supabaseClient) return setStatus("modalStatus", "Supabase 客户端未初始化。", true);
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPasswordInput").value;
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) return setStatus("modalStatus", "注册失败：" + error.message, true);
-      setStatus("modalStatus", "注册成功！请查收邮箱验证邮件（若已关闭验证可直接登录）。", false);
-    });
-
-    document.getElementById("signOutBtn").addEventListener("click", async () => {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      setStatus("modalStatus", "已退出登录。", false);
-      document.getElementById("syncBadge").textContent = "本地 / 云端待同步";
-    });
-
-    // 初始化
-    (function boot() {
-      const savedNick = localStorage.getItem("md_nickname") || "书萃探索者";
-      const savedPref = localStorage.getItem("md_pref") || "";
-      document.getElementById("displayNickname").textContent = savedNick;
-      document.getElementById("nicknameInput").value = savedNick;
-      document.getElementById("prefInput").value = savedPref;
-      initSupabase();
-      renderNotes();
-    })();
+    // 初始化渲染
+    render();
   </script>
 </body>
 </html>
